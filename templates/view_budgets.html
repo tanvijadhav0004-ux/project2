@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><title>EventPro · Budgets</title>{% include '_head.html' %}</head>
+<body>{% include '_nav.html' %}
+<main class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="page-title mb-0">{{ 'My Budgets' if session.role == 'guest' else 'Guest Budgets' }}</h2>
+    {% if session.role == 'guest' %}<a href="{{ url_for('add_budget') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Inform budget</a>{% endif %}
+  </div>
+  <div class="card p-4">
+    <form method="get" class="row g-2 mb-3">
+      <div class="col-md-5"><input name="q" value="{{ q }}" class="form-control" placeholder="Search event or note…"></div>
+      <div class="col-md-4"><select name="event" class="form-select"><option value="">All events</option>
+        {% for e in events %}<option value="{{ e.id }}" {{ 'selected' if e.id == event_id }}>{{ e.title }}</option>{% endfor %}</select></div>
+      <div class="col-md-3 d-flex gap-2"><button class="btn btn-outline-primary flex-fill"><i class="bi bi-search"></i> Filter</button>
+        <a href="{{ url_for('view_budgets') }}" class="btn btn-outline-secondary">Reset</a></div>
+    </form>
+    <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Event</th>{% if session.role == 'manager' %}<th>Guest</th>{% endif %}<th class="text-end">Amount</th><th>Note</th><th>Informed on</th>{% if session.role == 'guest' %}<th class="text-end">Actions</th>{% endif %}</tr></thead>
+      <tbody>
+      {% for b in budgets %}
+        <tr><td><a class="text-decoration-none fw-semibold" href="{{ url_for('view_event', event_id=b.event_id) }}">{{ b.event_title }}</a></td>
+          {% if session.role == 'manager' %}<td>{{ b.guest_name }}</td>{% endif %}
+          <td class="text-end fw-semibold">{{ b.amount|inr }}</td><td>{{ b.note or '-' }}</td><td>{{ b.created_at[:16] }}</td>
+          {% if session.role == 'guest' %}<td class="text-end">
+            <form method="post" action="{{ url_for('delete_budget', budget_id=b.id) }}" class="d-inline" onsubmit="return confirm('Delete this budget entry?')">
+              <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></form></td>{% endif %}
+        </tr>
+      {% else %}<tr><td colspan="6" class="text-center text-muted py-4">No budget entries found.</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+    <div class="mt-2"><small class="text-muted">{{ total }} entr{{ 'y' if total == 1 else 'ies' }}</small></div>
+    {% include '_pager.html' %}
+  </div>
+</main>{% include '_foot.html' %}</body></html>

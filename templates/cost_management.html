@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en"><head><title>EventPro · Cost Management</title>{% include '_head.html' %}</head>
+<body>{% include '_nav.html' %}
+<main class="container py-4">
+  <h2 class="page-title mb-3">Cost Management</h2>
+
+  <!-- PRICE LIST -->
+  <div class="card p-4 mb-4">
+    <h5 class="mb-3"><i class="bi bi-tags me-2 text-primary"></i>Price list</h5>
+    <form method="post" action="{{ url_for('add_price') }}" class="row g-2 mb-3">
+      <div class="col-md-3"><input name="item" class="form-control" placeholder="Item name" required></div>
+      <div class="col-md-3"><input name="category" class="form-control" placeholder="Category"></div>
+      <div class="col-md-2"><input name="unit" class="form-control" placeholder="Unit (per plate)"></div>
+      <div class="col-md-2"><input type="number" step="0.01" min="0" name="unit_price" class="form-control" placeholder="Price ₹" required></div>
+      <div class="col-md-2"><button class="btn btn-primary w-100"><i class="bi bi-plus-lg"></i> Add</button></div>
+    </form>
+    <div class="table-responsive" style="max-height:320px">
+      <table class="table table-hover align-middle mb-0">
+        <thead><tr><th>Item</th><th>Category</th><th>Unit</th><th class="text-end">Unit price</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+        {% for p in prices %}
+          <tr><td class="fw-semibold">{{ p.item }}</td><td>{{ p.category }}</td><td>{{ p.unit }}</td><td class="text-end">{{ p.unit_price|inr }}</td>
+            <td class="text-end">
+              <button class="btn btn-sm btn-outline-primary edit-price" data-bs-toggle="modal" data-bs-target="#priceModal"
+                data-action="{{ url_for('update_price', price_id=p.id) }}" data-item="{{ p.item }}" data-category="{{ p.category }}"
+                data-unit="{{ p.unit }}" data-price="{{ p.unit_price }}"><i class="bi bi-pencil"></i></button>
+              <form method="post" action="{{ url_for('delete_price', price_id=p.id) }}" class="d-inline" onsubmit="return confirm('Delete this price?')">
+                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></form>
+            </td></tr>
+        {% else %}<tr><td colspan="5" class="text-center text-muted py-3">No prices defined.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- COSTS -->
+  <div class="card p-4">
+    <h5 class="mb-3"><i class="bi bi-receipt me-2 text-primary"></i>Event costs</h5>
+    <form method="post" action="{{ url_for('add_cost') }}" class="row g-2 mb-3 p-3 bg-light rounded">
+      <div class="col-lg-3"><label class="form-label small mb-1">Event</label>
+        <select name="event_id" class="form-select" required>
+          <option value="" disabled {{ 'selected' if not event_id }}>Select event…</option>
+          {% for e in events %}<option value="{{ e.id }}" {{ 'selected' if e.id == event_id }}>{{ e.title }} — {{ e.guest_name }} ({{ e.status }})</option>{% endfor %}
+        </select></div>
+      <div class="col-lg-2"><label class="form-label small mb-1">From price list</label>
+        <select id="priceSelect" class="form-select"><option value="">Custom</option>
+          {% for p in prices %}<option data-item="{{ p.item }}" data-price="{{ p.unit_price }}">{{ p.item }}</option>{% endfor %}</select></div>
+      <div class="col-lg-2"><label class="form-label small mb-1">Item</label><input name="item" id="itemInput" class="form-control" required></div>
+      <div class="col-lg-1"><label class="form-label small mb-1">Qty</label><input type="number" step="0.01" min="0.01" name="quantity" class="form-control" value="1" required></div>
+      <div class="col-lg-2"><label class="form-label small mb-1">Unit price ₹</label><input type="number" step="0.01" min="0" name="unit_price" id="unitInput" class="form-control" required></div>
+      <div class="col-lg-2 d-flex align-items-end"><button class="btn btn-primary w-100"><i class="bi bi-plus-lg"></i> Add cost</button></div>
+    </form>
+
+    <form method="get" class="row g-2 mb-3">
+      <div class="col-md-5"><input name="q" value="{{ q }}" class="form-control" placeholder="Search item or event…"></div>
+      <div class="col-md-4"><select name="event" class="form-select"><option value="">All events</option>
+        {% for e in events %}<option value="{{ e.id }}" {{ 'selected' if e.id == event_id }}>{{ e.title }}</option>{% endfor %}</select></div>
+      <div class="col-md-3 d-flex gap-2"><button class="btn btn-outline-primary flex-fill"><i class="bi bi-search"></i> Filter</button>
+        <a href="{{ url_for('cost_management') }}" class="btn btn-outline-secondary">Reset</a></div>
+    </form>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead><tr><th>Event</th><th>Item</th><th class="text-end">Qty</th><th class="text-end">Unit price</th><th class="text-end">Total</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+        {% for c in costs %}
+          <tr><td>{{ c.event_title }} <span class="badge bg-{{ c.event_status|sbadge }}">{{ c.event_status }}</span></td>
+            <td>{{ c.item }}</td><td class="text-end">{{ c.quantity|round(2) }}</td><td class="text-end">{{ c.unit_price|inr }}</td>
+            <td class="text-end fw-semibold">{{ c.total|inr }}</td>
+            <td class="text-end">
+              <button class="btn btn-sm btn-outline-primary edit-cost" data-bs-toggle="modal" data-bs-target="#costModal"
+                data-action="{{ url_for('update_cost', cost_id=c.id) }}" data-item="{{ c.item }}" data-qty="{{ c.quantity }}" data-price="{{ c.unit_price }}"><i class="bi bi-pencil"></i></button>
+              <form method="post" action="{{ url_for('delete_cost', cost_id=c.id) }}" class="d-inline" onsubmit="return confirm('Delete this cost?')">
+                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></form>
+            </td></tr>
+        {% else %}<tr><td colspan="6" class="text-center text-muted py-4">No costs found.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="d-flex justify-content-between align-items-center mt-2"><small class="text-muted">{{ total }} record(s)</small></div>
+    {% include '_pager.html' %}
+  </div>
+</main>
+
+<!-- Edit price modal -->
+<div class="modal fade" id="priceModal" tabindex="-1"><div class="modal-dialog"><form method="post" id="priceForm" class="modal-content">
+  <div class="modal-header"><h5 class="modal-title">Edit price</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <div class="mb-3"><label class="form-label">Item</label><input name="item" class="form-control" required></div>
+    <div class="mb-3"><label class="form-label">Category</label><input name="category" class="form-control"></div>
+    <div class="mb-3"><label class="form-label">Unit</label><input name="unit" class="form-control"></div>
+    <div class="mb-3"><label class="form-label">Unit price ₹</label><input type="number" step="0.01" min="0" name="unit_price" class="form-control" required></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-primary">Save</button></div>
+</form></div></div>
+
+<!-- Edit cost modal -->
+<div class="modal fade" id="costModal" tabindex="-1"><div class="modal-dialog"><form method="post" id="costForm" class="modal-content">
+  <div class="modal-header"><h5 class="modal-title">Edit cost</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <div class="mb-3"><label class="form-label">Item</label><input name="item" class="form-control" required></div>
+    <div class="mb-3"><label class="form-label">Quantity</label><input type="number" step="0.01" min="0.01" name="quantity" class="form-control" required></div>
+    <div class="mb-3"><label class="form-label">Unit price ₹</label><input type="number" step="0.01" min="0" name="unit_price" class="form-control" required></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-primary">Save</button></div>
+</form></div></div>
+
+{% include '_foot.html' %}
+<script>
+  document.getElementById('priceSelect').addEventListener('change', e => {
+    const o = e.target.selectedOptions[0];
+    document.getElementById('itemInput').value = o.dataset.item || '';
+    document.getElementById('unitInput').value = o.dataset.price || '';
+  });
+  document.querySelectorAll('.edit-price').forEach(b => b.addEventListener('click', () => {
+    const f = document.getElementById('priceForm'); f.action = b.dataset.action;
+    f.item.value = b.dataset.item; f.category.value = b.dataset.category;
+    f.unit.value = b.dataset.unit; f.unit_price.value = b.dataset.price;
+  }));
+  document.querySelectorAll('.edit-cost').forEach(b => b.addEventListener('click', () => {
+    const f = document.getElementById('costForm'); f.action = b.dataset.action;
+    f.item.value = b.dataset.item; f.quantity.value = b.dataset.qty; f.unit_price.value = b.dataset.price;
+  }));
+</script>
+</body></html>

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><title>EventPro · Chatbot</title>{% include '_head.html' %}</head>
+<body>{% include '_nav.html' %}
+<main class="container py-4">
+  <h2 class="page-title mb-1"><i class="bi bi-chat-square-text me-2"></i>Ask EventPro</h2>
+  <p class="text-muted">Pick a question from the list and get the answer directly from the database.</p>
+
+  <div class="card p-4 mb-4">
+    <form method="post" class="row g-2">
+      <div class="col-md-9">
+        <select name="query" class="form-select form-select-lg" onchange="this.form.submit()" required>
+          <option value="" disabled {{ 'selected' if not selected }}>Select a question…</option>
+          {% for key, text in options %}<option value="{{ key }}" {{ 'selected' if key == selected }}>{{ text }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3"><button class="btn btn-primary btn-lg w-100"><i class="bi bi-lightning-charge me-1"></i>Get answer</button></div>
+    </form>
+  </div>
+
+  {% if rows is not none %}
+  <div class="card p-4">
+    <h5 class="mb-3"><i class="bi bi-robot text-primary me-2"></i>{{ label }}</h5>
+    {% if rows %}
+    <div class="table-responsive"><table class="table table-striped align-middle mb-0">
+      <thead><tr>{% for c in cols %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for r in rows %}<tr>{% for v in r %}<td>{{ v if v is not none else '-' }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+    </table></div>
+    <small class="text-muted mt-2">{{ rows|length }} row(s)</small>
+    {% else %}
+    <div class="alert alert-info mb-0">No records match this question right now.</div>
+    {% endif %}
+  </div>
+  {% endif %}
+</main>{% include '_foot.html' %}</body></html>

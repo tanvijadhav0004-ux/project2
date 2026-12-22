@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><title>EventPro · About</title>{% include '_head.html' %}</head>
+<body>{% include '_nav.html' %}
+<main class="container py-4">
+  <h2 class="page-title mb-3">About EventPro</h2>
+  <div class="card p-4 mb-4">
+    <p class="mb-0">EventPro is an event management platform that connects event organisers (guests) with event managers. It keeps requests, budgets, pricing and approvals in one workflow so that nobody is surprised by the final bill.</p>
+  </div>
+  <h5 class="mb-3">How it works</h5>
+  <div class="row g-3 mb-4">
+    {% for n, t, d in [(1,'Create','Guest creates an event and informs the current budget.'),
+                       (2,'Estimate','Manager adds itemised costs from the price list.'),
+                       (3,'Approve','Guest reviews the final cost and approves or rejects it.'),
+                       (4,'Celebrate','Approved events are locked in and tracked on the dashboard.')] %}
+    <div class="col-md-6 col-lg-3"><div class="card h-100 p-3 text-center">
+      <div class="avatar mb-2" style="width:52px;height:52px;font-size:1.3rem">{{ n }}</div>
+      <h6>{{ t }}</h6><p class="text-muted small mb-0">{{ d }}</p></div></div>
+    {% endfor %}
+  </div>
+  <div class="row g-3">
+    <div class="col-md-6"><div class="card p-4 h-100"><h5><i class="bi bi-person-heart text-primary me-2"></i>Guests</h5>
+      <ul class="mb-0 text-muted"><li>Create, edit and delete events</li><li>Inform and update the current budget</li><li>Approve or reject the final cost</li><li>Use the chatbot for quick answers</li></ul></div></div>
+    <div class="col-md-6"><div class="card p-4 h-100"><h5><i class="bi bi-briefcase text-primary me-2"></i>Managers</h5>
+      <ul class="mb-0 text-muted"><li>Manage the price list</li><li>Create, update and delete event costs</li><li>Monitor all events and analytics</li><li>Use the chatbot for quick answers</li></ul></div></div>
+  </div>
+</main>{% include '_foot.html' %}</body></html>

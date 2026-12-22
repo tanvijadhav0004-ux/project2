@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><title>EventPro · Dashboard</title>{% include '_head.html' %}</head>
+<body>{% include '_nav.html' %}
+<main class="container py-4">
+  <h2 class="page-title mb-1">Dashboard</h2>
+  <p class="text-muted">{{ 'Your events at a glance' if session.role == 'guest' else 'Overview of all events' }}</p>
+
+  <div class="row g-3 mb-4">
+    {% for id, label, icon, color in [('total','Total Events','calendar-event','primary'),
+        ('awaiting','Awaiting Approval','hourglass-split','warning'),
+        ('approved','Approved','check2-circle','success'),
+        ('budget','Total Budget','wallet2','info'),
+        ('approved_cost','Approved Cost','cash-stack','danger')] %}
+    <div class="col-6 col-lg"><div class="card p-3"><div class="d-flex align-items-center gap-3">
+      <div class="stat-icon bg-{{ color }} bg-opacity-10 text-{{ color }}"><i class="bi bi-{{ icon }}"></i></div>
+      <div><div class="text-muted small">{{ label }}</div><div class="fs-5 fw-bold" id="st-{{ id }}">–</div></div>
+    </div></div></div>
+    {% endfor %}
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-4"><div class="card p-3"><h6>Events by status</h6><canvas id="statusChart" height="240"></canvas></div></div>
+    <div class="col-lg-8"><div class="card p-3"><h6>Budget vs. final cost (latest events)</h6><canvas id="bvcChart" height="120"></canvas></div></div>
+    <div class="col-lg-6"><div class="card p-3"><h6>Top cost items</h6><canvas id="itemsChart" height="150"></canvas></div></div>
+    <div class="col-lg-6"><div class="card p-3"><h6>Events per month</h6><canvas id="monthChart" height="150"></canvas></div></div>
+  </div>
+</main>{% include '_foot.html' %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+const palette = ['#3b4cca','#20c997','#fd7e14','#dc3545','#6f42c1','#0dcaf0','#ffc107','#198754'];
+const statusColors = {'Approved':'#198754','Awaiting Approval':'#ffc107','Pending':'#6c757d','Rejected':'#dc3545'};
+const inr = v => '₹' + Number(v).toLocaleString('en-IN');
+
+fetch("{{ url_for('api_dashboard') }}").then(r => r.json()).then(d => {
+  const s = d.stats;
+  document.getElementById('st-total').textContent = s.total;
+  document.getElementById('st-awaiting').textContent = s.awaiting;
+  document.getElementById('st-approved').textContent = s.approved;
+  document.getElementById('st-budget').textContent = inr(s.budget);
+  document.getElementById('st-approved_cost').textContent = inr(s.approved_cost);
+
+  new Chart('statusChart', { type: 'doughnut',
+    data: { labels: d.status.map(x => x.label),
+            datasets: [{ data: d.status.map(x => x.value), backgroundColor: d.status.map(x => statusColors[x.label] || '#adb5bd') }] },
+    options: { plugins: { legend: { position: 'bottom' } } } });
+
+  new Chart('bvcChart', { type: 'bar',
+    data: { labels: d.budget_vs_cost.map(x => x.label),
+            datasets: [{ label: 'Budget', data: d.budget_vs_cost.map(x => x.budget), backgroundColor: '#3b4cca' },
+                       { label: 'Final cost', data: d.budget_vs_cost.map(x => x.cost), backgroundColor: '#fd7e14' }] },
+    options: { scales: { y: { ticks: { callback: v => inr(v) } } },
+               plugins: { tooltip: { callbacks: { label: c => c.dataset.label + ': ' + inr(c.parsed.y) } } } } });
+
+  new Chart('itemsChart', { type: 'bar',
+    data: { labels: d.items.map(x => x.label),
+            datasets: [{ label: 'Total cost', data: d.items.map(x => x.value), backgroundColor: palette }] },
+    options: { indexAxis: 'y', plugins: { legend: { display: false } },
+               scales: { x: { ticks: { callback: v => inr(v) } } } } });
+
+  new Chart('monthChart', { type: 'line',
+    data: { labels: d.monthly.map(x => x.label),
+            datasets: [{ label: 'Events', data: d.monthly.map(x => x.value), borderColor: '#3b4cca',
+                         backgroundColor: 'rgba(59,76,202,.15)', fill: true, tension: .3 }] },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
+});
+</script>
+</body></html>

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><title>EventPro · Profile</title>{% include '_head.html' %}</head>
+<body>{% include '_nav.html' %}
+<main class="container py-4">
+  <h2 class="page-title mb-3">My Profile</h2>
+  <div class="row g-4">
+    <div class="col-lg-4"><div class="card p-4 text-center">
+      <div class="avatar mb-3">{{ user.name[0]|upper }}</div>
+      <h5 class="mb-0">{{ user.name }}</h5>
+      <p class="text-muted">{{ user.email }}</p>
+      <span class="badge bg-primary text-capitalize mb-3">{{ user.role }}</span>
+      <div class="border-top pt-3 small text-muted">
+        <div>Member since {{ user.created_at[:10] }}</div>
+        <div class="fw-semibold text-dark mt-1">{{ count }} {{ 'events created' if user.role == 'guest' else 'cost entries managed' }}</div>
+      </div>
+    </div></div>
+    <div class="col-lg-8"><div class="card p-4">
+      <h5 class="mb-3">Edit details</h5>
+      <form method="post">
+        <div class="row">
+          <div class="col-md-6 mb-3"><label class="form-label">Full name</label><input name="name" class="form-control" value="{{ user.name }}" required></div>
+          <div class="col-md-6 mb-3"><label class="form-label">Phone</label><input name="phone" class="form-control" value="{{ user.phone or '' }}"></div>
+        </div>
+        <div class="mb-3"><label class="form-label">Email</label><input class="form-control" value="{{ user.email }}" disabled></div>
+        <hr><h6 class="mb-3">Change password <span class="text-muted fw-normal">(optional)</span></h6>
+        <div class="row">
+          <div class="col-md-6 mb-3"><label class="form-label">Current password</label><input type="password" name="current_password" class="form-control"></div>
+          <div class="col-md-6 mb-3"><label class="form-label">New password</label><input type="password" name="new_password" class="form-control" minlength="6"></div>
+        </div>
+        <button class="btn btn-primary">Save changes</button>
+      </form>
+    </div></div>
+  </div>
+</main>{% include '_foot.html' %}</body></html>
